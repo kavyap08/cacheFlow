@@ -4,11 +4,13 @@ package com.example.demo.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.ChangePasswordRequest;
 import com.example.demo.dto.LoginRequest;
 import com.example.demo.dto.LoginResponse;
 import com.example.demo.dto.ProfileResponse;
 import com.example.demo.dto.RegisterRequest;
 import com.example.demo.dto.UpdateProfileRequest;
+import com.example.demo.entity.Role;
 import com.example.demo.entity.Users;
 import com.example.demo.exception.EmailAlreadyExistsException;
 import com.example.demo.exception.InvalidPasswordException;
@@ -52,6 +54,7 @@ public class UserService {
         users.setEmail(request.getEmail());
         users.setName(request.getName());
         users.setPassword(passwordEncoder.encode(request.getPassword()));
+        users.setRole(Role.USER);
 
         userRepository.save(users);
     }
@@ -97,6 +100,33 @@ public class UserService {
 
         userRepository.save(user);
     }
-    
+    @CacheEvict(value = "users", key = "#userId")
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+
+        Users user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        if (!passwordEncoder.matches(
+                request.getOldPassword(),
+                user.getPassword())) {
+
+            throw new InvalidPasswordException("Old password is incorrect");
+        }
+        
+
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+
+        userRepository.save(user);
+    }
+    @CacheEvict(value = "users", key = "#userId")
+    public void deleteAccount(Long userId) {
+
+        Users user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        userRepository.delete(user);
+    }
 
 }

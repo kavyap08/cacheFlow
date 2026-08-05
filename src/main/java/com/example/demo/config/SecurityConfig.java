@@ -1,5 +1,6 @@
 package com.example.demo.config;
 
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -10,6 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import com.example.demo.security.SessionAuthenticationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 	 private final SessionAuthenticationFilter sessionAuthenticationFilter;
 
@@ -30,7 +32,11 @@ public class SecurityConfig {
     	http
         .csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/users/register", "/users/login")
+            .requestMatchers("/users/register",
+                    "/users/login",
+                    "/v3/api-docs/**",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html")
             .permitAll()
             .anyRequest()
             .authenticated()

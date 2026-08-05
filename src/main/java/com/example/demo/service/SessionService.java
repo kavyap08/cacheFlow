@@ -9,6 +9,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.exception.InvalidSessionException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 @Service
@@ -18,9 +19,11 @@ public class SessionService {
 	private final RedisTemplate<String, String> redisTemplate;
 	public SessionService(RedisTemplate<String,String>  redisTemplate) {
 		this.redisTemplate=redisTemplate;
+		
 	}
 	
 	private static final long SESSION_TIMEOUT = 30;
+	
 	
 	public String createSession(Long userId) {
 
