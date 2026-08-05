@@ -8,11 +8,15 @@ import com.example.demo.dto.LoginRequest;
 import com.example.demo.dto.LoginResponse;
 import com.example.demo.dto.ProfileResponse;
 import com.example.demo.dto.RegisterRequest;
+import com.example.demo.dto.UpdateProfileRequest;
 import com.example.demo.entity.Users;
 import com.example.demo.exception.EmailAlreadyExistsException;
 import com.example.demo.exception.InvalidPasswordException;
 import com.example.demo.exception.UserNotFoundException;
 import com.example.demo.repository.UserRepository;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -66,12 +70,10 @@ public class UserService {
         return new LoginResponse("Login successfull", sessionId);
 
     }
-    public ProfileResponse getProfile() {
+    @Cacheable(value = "users" , key = "#userId")
+    public ProfileResponse getProfile(Long userId) {
     	
-    	Authentication authentication =
-    	        SecurityContextHolder.getContext().getAuthentication();
-    	
-    	 Long userId = (Long) authentication.getPrincipal();
+    
     	
     	Users user = userRepository.findById(userId)
                 .orElseThrow(() ->
@@ -83,6 +85,17 @@ public class UserService {
     public void logout(String sessionId) {
     	
     	sessionService.deleteSession(sessionId);
+    }
+    @CacheEvict(value = "users", key = "#userId")
+    public void updateProfile(Long userId, UpdateProfileRequest request) {
+
+        Users user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
+
+        user.setName(request.getName());
+
+        userRepository.save(user);
     }
     
 
